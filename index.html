@@ -74,7 +74,20 @@ if (params.get('admin')) {
 } else {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem('santa')); } catch (e) {}
-  saved ? showFriend(saved) : showForm();
+  if (saved && saved.name) {
+    fetch('/api/reveal?name=' + encodeURIComponent(saved.name))
+      .then((r) => r.ok ? r.json() : Promise.reject())
+      .then((d) => {
+        try { localStorage.setItem('santa', JSON.stringify(d)); } catch (e) {}
+        showFriend(d);
+      })
+      .catch(() => {
+        try { localStorage.removeItem('santa'); } catch (e) {}
+        showForm();
+      });
+  } else {
+    showForm();
+  }
 }
 </script>
 </body>
