@@ -3,7 +3,10 @@ const crypto = require('crypto');
 // Edit this list to change the players
 const NAMES = ['Surya', 'Amiya', 'Amritha', 'Sandhwana', 'Anusree', 'Harison', 'Althaf'];
 
-const secret = () => process.env.SANTA_SECRET || 'change-this-secret';
+// Decides the draw. Type any long random text. Keep it private.
+const SANTA_SECRET = 'xmas-office-8472-bluefox';
+
+const secret = () => SANTA_SECRET;
 
 // Names are sorted by a secret hash -> one fixed circle.
 // Each person gives to the next in the circle, so nobody gets themselves.
