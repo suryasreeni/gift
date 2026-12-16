@@ -11,6 +11,7 @@
   h1{margin:0 0 6px;font-size:26px} p{color:#555}
   input{width:100%;box-sizing:border-box;padding:12px;font-size:16px;border:1px solid #ccc;border-radius:8px;margin:12px 0}
   button{background:#b02a37;color:#fff;border:0;padding:12px 24px;font-size:16px;border-radius:8px;cursor:pointer}
+  button.light{background:#eee;color:#222;padding:10px 16px;font-size:14px;margin:4px}
   .friend{font-size:32px;font-weight:700;color:#0f5132;margin:14px 0}
   .err{color:#b02a37;margin-top:12px} .small{font-size:13px;color:#777}
   ul{text-align:left;padding-left:18px}
@@ -54,7 +55,18 @@ async function showAdmin(key) {
   const d = await r.json();
   if (!r.ok) { app.innerHTML = '<h1>Admin</h1><p class="err">Wrong key</p>'; return; }
   app.innerHTML = '<h1>All matches</h1><ul>' +
-    Object.entries(d).map(([a, b]) => `<li>${a} &rarr; ${b}</li>`).join('') + '</ul>';
+    Object.entries(d).map(([a, b]) => `<li>${a} &rarr; ${b}</li>`).join('') + '</ul>' +
+    '<button class="light" id="clr">Clear screen</button>' +
+    '<button class="light" id="clrsaved">Clear saved reveal (this device)</button>' +
+    '<div class="small" id="msg"></div>';
+  document.getElementById('clr').onclick = () => {
+    app.innerHTML = '<h1>Admin</h1><p>Matches hidden.</p><button class="light" id="again">Show again</button>';
+    document.getElementById('again').onclick = () => showAdmin(key);
+  };
+  document.getElementById('clrsaved').onclick = () => {
+    try { localStorage.removeItem('santa'); } catch (e) {}
+    document.getElementById('msg').textContent = 'Saved reveal cleared on this device.';
+  };
 }
 
 if (params.get('admin')) {
