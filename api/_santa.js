@@ -20,12 +20,20 @@ function findName(input) {
   return NAMES.find((n) => n.toLowerCase() === x) || null;
 }
 
-// Tiny Redis helper (Upstash REST). Env vars are added automatically
-// when the Upstash Redis database is connected to the project in Vercel.
+// Finds the Upstash/Vercel KV settings under whatever prefix Vercel used.
+function redisConfig() {
+  const keys = Object.keys(process.env);
+  const urlKey = keys.find((k) => /REST(_API)?_URL$/.test(k));
+  const tokenKey = keys.find((k) => /REST(_API)?_TOKEN$/.test(k) && !/READ_ONLY/.test(k));
+  return { url: urlKey && process.env[urlKey], token: tokenKey && process.env[tokenKey] };
+}
+
 async function redis(command) {
-  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-  if (!url || !token) throw new Error('Redis not connected');
+  const { url, token } = redisConfig();
+  if (!url || !token) {
+    const seen = Object.keys(process.env).filter((k) => /KV|REDIS|UPSTASH|STORAGE/i.test(k));
+    throw new Error('no database settings found. Related variables seen: ' + (seen.join(', ') || 'none'));
+  }
   const r = await fetch(url, {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + token },

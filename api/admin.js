@@ -25,6 +25,6 @@ module.exports = async (req, res) => {
     const pending = NAMES.filter((n) => !seen.includes(n));
     res.status(200).json({ matches, pending });
   } catch (e) {
-    res.status(500).json({ error: 'Redis not connected. Connect the database in Vercel Storage.' });
+    res.status(500).json({ error: 'Redis problem: ' + e.message });
   }
 };
