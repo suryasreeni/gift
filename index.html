@@ -50,18 +50,27 @@ function showFriend(d) {
     <p class="small">Keep it secret! Close this page now.</p>`;
 }
 
-async function showAdmin(key) {
-  const r = await fetch('/api/admin?key=' + encodeURIComponent(key));
+async function showAdmin(key, clear) {
+  const r = await fetch('/api/admin?key=' + encodeURIComponent(key) + (clear ? '&clear=1' : ''));
   const d = await r.json();
-  if (!r.ok) { app.innerHTML = '<h1>Admin</h1><p class="err">Wrong key</p>'; return; }
-  app.innerHTML = '<h1>All matches</h1><ul>' +
-    Object.entries(d).map(([a, b]) => `<li>${a} &rarr; ${b}</li>`).join('') + '</ul>' +
-    '<button class="light" id="clr">Clear screen</button>' +
+  if (!r.ok) { app.innerHTML = '<h1>Admin</h1><p class="err">' + (d.error || 'Error') + '</p>'; return; }
+  const rows = Object.entries(d.matches).map(([a, b]) => `<li>${a} &rarr; ${b}</li>`).join('');
+  app.innerHTML = '<h1>Revealed so far</h1>' +
+    (rows ? '<ul>' + rows + '</ul>' : '<p>Nobody has revealed yet.</p>') +
+    '<p class="small">' + (d.pending.length ? 'Not yet: ' + d.pending.join(', ') : 'Everyone has revealed.') + '</p>' +
+    (clear ? '<p class="small">New random draw created.</p>' : '') +
+    '<button class="light" id="ref">Refresh</button>' +
+    '<button class="light" id="clr">Hide screen</button>' +
+    '<button class="light" id="rst">Clear all &amp; new draw</button>' +
     '<button class="light" id="clrsaved">Clear saved reveal (this device)</button>' +
     '<div class="small" id="msg"></div>';
+  document.getElementById('ref').onclick = () => showAdmin(key);
   document.getElementById('clr').onclick = () => {
     app.innerHTML = '<h1>Admin</h1><p>Matches hidden.</p><button class="light" id="again">Show again</button>';
     document.getElementById('again').onclick = () => showAdmin(key);
+  };
+  document.getElementById('rst').onclick = () => {
+    if (confirm('Delete all matches and make a NEW random draw? Everyone will get a different friend.')) showAdmin(key, true);
   };
   document.getElementById('clrsaved').onclick = () => {
     try { localStorage.removeItem('santa'); } catch (e) {}
